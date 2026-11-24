@@ -58,7 +58,7 @@ ignore_tags = true
 
 [plugins.nvim-jdtls]
 git = "lbrayner/nvim-jdtls"
-rev = "2689adf48a31c01c3a61784fe432157d253c81be"
+rev = "09db4858506f806707a72c5e3f27992b3071b928"
 branch = "lbrayner"
 ignore_tags = true
 
