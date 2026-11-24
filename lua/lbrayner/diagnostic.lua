@@ -187,39 +187,53 @@ end
 local close_events = require("lbrayner").get_close_events()
 local opts = { silent = true }
 
-vim.keymap.set("n", "<Space>D", function() -- Go to first buffer diagnostic and open buffer-scoped float
+local function on_jump(opts)
+  return function(_, bufnr)
+    vim.diagnostic.open_float(vim.tbl_extend("keep", opts or {}, {
+      bufnr = bufnr,
+      scope = "cursor",
+      focus = false,
+      close_events = close_events,
+    }))
+  end
+end
+
+ -- Go to first buffer diagnostic and open buffer-scoped float
+vim.keymap.set("n", "<Space>D", function()
   local buffer_diagnostics = vim.diagnostic.get(0)
   local _, first = next(buffer_diagnostics)
 
   if first then
-    vim.diagnostic.jump({ diagnostic = first })
-    vim.schedule(function()
-      vim.diagnostic.open_float({ close_events = close_events, scope = "buffer" })
-    end)
+    vim.diagnostic.jump({
+      diagnostic = first, on_jump = on_jump({ scope = "buffer" })
+    })
   end
 end, opts)
-vim.keymap.set("n", "<Space>d", function() -- Go to first line diagnostic and open line-scoped float
+ -- Go to first line diagnostic and open line-scoped float
+vim.keymap.set("n", "<Space>d", function()
   local line_col = vim.api.nvim_win_get_cursor(0)
   local line_diagnostics = vim.diagnostic.get(0, { lnum = line_col[1]-1 })
   local _, first = next(line_diagnostics)
 
   if first then
-    vim.diagnostic.jump({ diagnostic = first, float = { close_events = close_events, scope = "line" } })
+    vim.diagnostic.jump({
+      diagnostic = first, on_jump = on_jump({ scope = "line" })
+    })
   end
 end, opts)
 vim.keymap.set("n", "[d", function()
-  vim.diagnostic.jump({ count = -1, float = { close_events = close_events } })
+  vim.diagnostic.jump({ count = -1, on_jump = on_jump() })
 end, opts)
 vim.keymap.set("n", "]d", function()
-  vim.diagnostic.jump({ count = 1, float = { close_events = close_events } })
+  vim.diagnostic.jump({ count = 1, on_jump = on_jump() })
 end, opts)
 vim.keymap.set("n", "[!", function()
-  vim.diagnostic.jump({ count = -1, float = { close_events = close_events }, severity = {
+  vim.diagnostic.jump({ count = -1, on_jump = on_jump(), severity = {
     min = vim.diagnostic.severity[min_severity]
   } })
 end, opts)
 vim.keymap.set("n", "]!", function()
-  vim.diagnostic.jump({ count = 1, float = { close_events = close_events }, severity = {
+  vim.diagnostic.jump({ count = 1, on_jump = on_jump(), severity = {
     min = vim.diagnostic.severity[min_severity]
   } })
 end, opts)
