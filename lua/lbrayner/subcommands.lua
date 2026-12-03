@@ -5,6 +5,7 @@ local glob = vim.fn.glob
 local iter = vim.iter
 local list_slice = vim.list_slice
 local notify = vim.notify
+local nvim_buf_create_user_command = vim.api.nvim_buf_create_user_command
 local nvim_create_user_command = vim.api.nvim_create_user_command
 local substitute = vim.fn.substitute
 local tbl_extend = vim.tbl_extend
@@ -139,7 +140,16 @@ function M.create_user_command_and_subcommands(name, subcommand_tbl, opts)
     end,
   }, opts)
 
-  nvim_create_user_command(name, main_cmd(name, subcommand_tbl), opts)
+  if opts.buffer then
+    local buf = opts.buffer
+    opts.buffer = nil
+
+    nvim_buf_create_user_command(
+      buf, name, main_cmd(name, subcommand_tbl), opts
+    )
+  else
+    nvim_create_user_command(name, main_cmd(name, subcommand_tbl), opts)
+  end
 end
 
 return M
