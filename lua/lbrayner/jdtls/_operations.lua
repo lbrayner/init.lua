@@ -7,6 +7,7 @@ local apply_text_edits = vim.lsp.util.apply_text_edits
 local input = vim.fn.input
 local inspect = vim.inspect
 local iter = vim.iter
+local json_encode = vim.json.encode
 local make_given_range_params = require("vim.lsp.util").make_given_range_params
 local make_text_document_params = vim.lsp.util.make_text_document_params
 local notify = vim.notify
@@ -202,7 +203,7 @@ function M.java_type_hierarchy(opts)
     return {
       command = "java.navigate.resolveTypeHierarchy",
       arguments = {
-        vim.fn.json_encode(result), -- toResolve: TypeHierarchyItem
+        json_encode(result), -- toResolve: TypeHierarchyItem
         "1", -- direction: Children(0), Parents(1), Both(2)
         "1", -- resolveDepth
       },
@@ -298,7 +299,7 @@ function M.java_type_hierarchy(opts)
   local command = {
     command = "java.navigate.openTypeHierarchy",
     arguments = {
-      vim.fn.json_encode(position), -- textParams: TextDocumentPositionParams
+      json_encode(position), -- textParams: TextDocumentPositionParams
       "1", -- direction: Children(0), Parents(1), Both(2)
       "0", -- resolveDepth
     },
