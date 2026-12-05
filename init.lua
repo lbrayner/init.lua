@@ -1,24 +1,30 @@
+local concat = table.concat
+local fs_stat = vim.uv.fs_stat
+local joinpath = vim.fs.joinpath
+local normalize = vim.fs.normalize
+local source = vim.cmd.source
+
 -- Set up rocks.nvim
 
 local rocks_config = vim.g.rocks_nvim or { -- g:rocks_nvim may have been set in bundle.lua
-  rocks_path = vim.fs.normalize("~/.local/share/nvim/rocks"),
+  rocks_path = normalize("~/.local/share/nvim/rocks"),
 }
 
 vim.g.rocks_nvim = rocks_config
 
 local luarocks_path = {
-  vim.fs.joinpath(rocks_config.rocks_path, "share", "lua", "5.1", "?.lua"),
-  vim.fs.joinpath(rocks_config.rocks_path, "share", "lua", "5.1", "?", "init.lua"),
+  joinpath(rocks_config.rocks_path, "share", "lua", "5.1", "?.lua"),
+  joinpath(rocks_config.rocks_path, "share", "lua", "5.1", "?", "init.lua"),
 }
 
-package.path = package.path .. ";" .. table.concat(luarocks_path, ";")
+package.path = concat({ package.path, ";", concat(luarocks_path, ";") })
 
 local luarocks_cpath = {
-  vim.fs.joinpath(rocks_config.rocks_path, "lib", "lua", "5.1", "?.so"),
-  vim.fs.joinpath(rocks_config.rocks_path, "lib64", "lua", "5.1", "?.so"),
+  joinpath(rocks_config.rocks_path, "lib", "lua", "5.1", "?.so"),
+  joinpath(rocks_config.rocks_path, "lib64", "lua", "5.1", "?.so"),
 }
 
-package.cpath = package.cpath .. ";" .. table.concat(luarocks_cpath, ";")
+package.cpath = concat({ package.cpath, ";", concat(luarocks_cpath, ";") })
 
 local rocks_rtp = {
   rocks_config.rocks_path,
@@ -29,7 +35,7 @@ local rocks_rtp = {
   "*"
 }
 
-vim.opt.runtimepath:append(vim.fs.joinpath(unpack(rocks_rtp)))
+vim.opt.runtimepath:append(joinpath(unpack(rocks_rtp)))
 
 -- Variables
 
@@ -88,16 +94,16 @@ require("lbrayner.wipe")
 local vim_dir = vim.fn.expand("<sfile>:p:h")
 
 local files = {
-  vim.fs.joinpath(vim_dir, "local.lua"),
+  joinpath(vim_dir, "local.lua"),
 }
 
 vim.iter(files):filter(
   function(f)
-    return vim.uv.fs_stat(f)
+    return fs_stat(f)
   end
 ):each(
   function(f)
-    vim.cmd.source(f)
+    source(f)
   end
 )
 
